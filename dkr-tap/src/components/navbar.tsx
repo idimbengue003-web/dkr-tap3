@@ -36,6 +36,7 @@ export function Navbar({ brandName, brandLogo, brandPhone, categories }: Props) 
   const [cartOpen, setCartOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [cartCount, setCartCount] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
 
   // Calculer le nombre total d'items dans le panier (depuis localStorage)
   const refreshCartCount = useCallback(() => {
@@ -66,11 +67,23 @@ export function Navbar({ brandName, brandLogo, brandPhone, categories }: Props) 
     }
   }, [cartOpen, refreshCartCount])
 
+  // Navbar — shadow + bordure renforcés quand on scroll (effet glass)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   const openCart = () => setCartOpen(true)
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
+      <header className={`sticky top-0 z-50 backdrop-blur-md transition-all duration-300 border-b ${
+        scrolled
+          ? 'bg-zinc-950/85 border-zinc-800 shadow-lg shadow-black/20'
+          : 'bg-zinc-950/70 border-transparent'
+      }`}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
           {/* Logo + nom cliquables → retour accueil */}
           <a href="/" className="flex items-center gap-3" aria-label="Retour à l'accueil">

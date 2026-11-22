@@ -3,6 +3,7 @@ import { ScrollSequence } from '@/components/scroll-sequence'
 import { ImageWithFallback } from '@/components/image-with-fallback'
 import { CategoryShop } from '@/components/category-shop'
 import { Navbar } from '@/components/navbar'
+import { ScrollReveal } from '@/components/scroll-reveal'
 import { db, type Category } from '@/lib/db'
 
 const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || 'DKR TAP'
@@ -119,17 +120,17 @@ export default async function LandingPage() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[120px]" />
 
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-32 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs sm:text-sm font-medium mb-6 sm:mb-8">
+          <div className="hero-enter inline-flex items-center gap-2 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs sm:text-sm font-medium mb-6 sm:mb-8">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             Disponible maintenant au Sénégal
           </div>
 
-          <h1 className="text-3xl sm:text-6xl font-bold tracking-tight mb-4 sm:mb-6 leading-tight">
+          <h1 className="hero-enter stagger-1 text-3xl sm:text-6xl font-bold tracking-tight mb-4 sm:mb-6 leading-tight">
             DKR TAP. <span className="text-emerald-400">Grow your business.</span>
           </h1>
 
           {/* Tagline : 3 colonnes, chaque phrase avec un visuel dessous */}
-          <div className="flex flex-wrap items-start justify-center gap-x-6 sm:gap-x-12 gap-y-3 mb-6 sm:mb-8">
+          <div className="hero-enter stagger-2 flex flex-wrap items-start justify-center gap-x-6 sm:gap-x-12 gap-y-3 mb-6 sm:mb-8">
             <div className="flex flex-col items-center gap-1">
               <span className="text-zinc-300 text-base sm:text-2xl font-normal">Un scan.</span>
               <span className="text-2xl sm:text-3xl" role="img" aria-label="scan">📱</span>
@@ -150,16 +151,16 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <p className="text-base sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
+          <p className="hero-enter stagger-3 text-base sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed">
             Vos cartes QR DKR TAP redirigent vos clients directement vers vos réseaux sociaux.
             TikTok, Instagram, Google, WhatsApp — choisissez votre réseau, on s'occupe du reste.
             Vos clients scannent, votre audience grandit.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
+          <div className="hero-enter stagger-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
             <a
               href="/recharger"
-              className="inline-flex items-center gap-2 px-5 py-3 sm:px-6 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20 w-full sm:w-auto justify-center text-sm sm:text-base"
+              className="inline-flex items-center gap-2 px-5 py-3 sm:px-6 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 shadow-lg shadow-emerald-500/20 w-full sm:w-auto justify-center text-sm sm:text-base"
             >
               Recharger mon solde
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -168,7 +169,7 @@ export default async function LandingPage() {
             </a>
             <a
               href="/#modeles"
-              className="inline-flex items-center gap-2 px-5 py-3 sm:px-6 rounded-xl bg-zinc-800 text-white font-semibold hover:bg-zinc-700 transition-colors w-full sm:w-auto justify-center text-sm sm:text-base"
+              className="inline-flex items-center gap-2 px-5 py-3 sm:px-6 rounded-xl bg-zinc-800 text-white font-semibold hover:bg-zinc-700 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 w-full sm:w-auto justify-center text-sm sm:text-base"
             >
               Voir les modèles
             </a>
@@ -176,7 +177,7 @@ export default async function LandingPage() {
 
           {/* Image hero illustrative — masquable depuis l'admin */}
           {siteSettings.heroImageVisible && (
-            <div className="mt-8 sm:mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl shadow-emerald-500/10">
+            <div className="hero-enter stagger-5 mt-8 sm:mt-12 max-w-2xl mx-auto rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl shadow-emerald-500/10">
               <img
                 src="/hero-scan.png"
                 alt="Smartphone scannant un sticker QR code DKR TAP"
@@ -187,7 +188,7 @@ export default async function LandingPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-4 sm:gap-8 mt-10 sm:mt-16 max-w-2xl mx-auto">
+          <div className="hero-enter stagger-6 grid grid-cols-3 gap-4 sm:gap-8 mt-10 sm:mt-16 max-w-2xl mx-auto">
             <div>
               <p className="text-3xl font-bold text-emerald-400">8+</p>
               <p className="text-sm text-zinc-500">Réseaux disponibles</p>
@@ -292,12 +293,16 @@ export default async function LandingPage() {
       {/* ===== MODÈLES ===== */}
       <section id="modeles" className="py-12 px-4 sm:py-20 sm:px-6 bg-zinc-900/50">
         <div className="max-w-6xl mx-auto">
+          <ScrollReveal variant="fade">
           <h2 className="text-2xl sm:text-4xl font-bold text-center mb-4">
             Nos modèles de stickers
           </h2>
+          </ScrollReveal>
+          <ScrollReveal variant="fade" delay={80}>
           <p className="text-center text-zinc-400 mb-12 max-w-2xl mx-auto">
             Des designs professionnels pour chaque réseau social. Chaque sticker inclut la page d&apos;attente aux couleurs de la marque.
           </p>
+          </ScrollReveal>
 
           {/* Catégories cliquables → ouvre les modèles + commande */}
           {categories.length > 0 ? (
@@ -307,7 +312,7 @@ export default async function LandingPage() {
               {MODELES.map((model) => (
                 <div
                   key={model.name}
-                  className="group relative flex flex-col items-center text-center bg-white rounded-2xl border border-zinc-200 hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/10 transition-all overflow-hidden hover:-translate-y-1 duration-200"
+                  className="group relative flex flex-col items-center text-center bg-white rounded-2xl border border-zinc-200 hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/10 transition-all overflow-hidden hover:-translate-y-1.5 duration-300 ease-out"
                 >
                   {/* Header avec logo centré */}
                   <div
@@ -384,12 +389,16 @@ export default async function LandingPage() {
       {/* ===== COMMENT ÇA MARCHE ===== */}
       <section className="py-12 px-4 sm:py-20 sm:px-6">
         <div className="max-w-5xl mx-auto">
+          <ScrollReveal variant="fade">
           <h2 className="text-2xl sm:text-4xl font-bold text-center mb-4">
             Comment ça marche
           </h2>
+          </ScrollReveal>
+          <ScrollReveal variant="fade" delay={80}>
           <p className="text-center text-zinc-400 mb-12 max-w-2xl mx-auto">
             3 étapes simples pour avoir vos stickers QR pro et dynamiques
           </p>
+          </ScrollReveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
@@ -430,14 +439,14 @@ export default async function LandingPage() {
                 ),
               },
             ].map((step) => (
-              <div key={step.num} className="text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <ScrollReveal key={step.num} className="text-center" delay={(Number(step.num) - 1) * 120}>
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 transition-transform duration-500 hover:scale-110 hover:bg-emerald-500/15">
                   {step.icon}
                 </div>
                 <div className="text-sm font-bold text-emerald-400 mb-2">ÉTAPE {step.num}</div>
                 <h3 className="text-lg font-semibold mb-2">{step.title}</h3>
                 <p className="text-sm text-zinc-400 leading-relaxed">{step.desc}</p>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
@@ -446,18 +455,23 @@ export default async function LandingPage() {
       {/* ===== TARIFS PAR QUANTITÉ ===== */}
       <section id="tarifs" className="py-12 px-4 sm:py-20 sm:px-6">
         <div className="max-w-3xl mx-auto">
+          <ScrollReveal variant="fade">
           <h2 className="text-2xl sm:text-4xl font-bold text-center mb-4">
             Nos tarifs
           </h2>
+          </ScrollReveal>
+          <ScrollReveal variant="fade" delay={80}>
           <p className="text-center text-zinc-400 mb-12 max-w-2xl mx-auto">
             Prix par carte sticker. Plus tu commandes, moins tu paies.
           </p>
+          </ScrollReveal>
 
           <div className="space-y-4">
-            {TARIFS.map((t) => (
-              <div
+            {TARIFS.map((t, i) => (
+              <ScrollReveal
                 key={t.qty}
-                className={`flex items-center justify-between gap-4 rounded-2xl p-5 ${t.highlight ? 'border-2 border-emerald-500 bg-emerald-500/5' : 'border border-zinc-800'}`}
+                delay={i * 100}
+                className={`flex items-center justify-between gap-4 rounded-2xl p-5 transition-all duration-300 ease-out hover:scale-[1.01] ${t.highlight ? 'border-2 border-emerald-500 bg-emerald-500/5 hover:bg-emerald-500/10' : 'border border-zinc-800 hover:border-zinc-700'}`}
               >
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-white">{t.qty}</p>
@@ -474,7 +488,7 @@ export default async function LandingPage() {
                     POPULAIRE
                   </span>
                 )}
-              </div>
+              </ScrollReveal>
             ))}
           </div>
 

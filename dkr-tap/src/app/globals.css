@@ -120,3 +120,112 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ============================================================
+   FLUIDITÉ & ANIMATIONS — scroll-reveal, entrées, hovers
+   Easing cubic-bezier(0.16, 1, 0.3, 1) = "ease-out-expo"
+   pour des animations douces et naturelles (style Claude.ai).
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Keyframes */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Classes de base pour le scroll-reveal (déclenchées par ScrollReveal) */
+.reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.reveal.revealed {
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.reveal-scale.revealed {
+  animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.reveal-fade.revealed {
+  animation: fadeIn 0.9s ease forwards;
+}
+
+/* Entrée hero au chargement de la page */
+.hero-enter {
+  opacity: 0;
+  animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Délais échelonnés (stagger) pour les groupes d'éléments */
+.stagger-1 { animation-delay: 0.08s; }
+.stagger-2 { animation-delay: 0.16s; }
+.stagger-3 { animation-delay: 0.24s; }
+.stagger-4 { animation-delay: 0.32s; }
+.stagger-5 { animation-delay: 0.40s; }
+.stagger-6 { animation-delay: 0.48s; }
+
+/* Hover raffiné — transitions plus douces avec easing custom */
+.smooth-hover {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.3s ease;
+}
+
+/* Lien d'ancrage avec offset pour la navbar sticky */
+:target {
+  scroll-margin-top: 80px;
+}
+
+/* Respect des préférences de mouvement réduit */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1 !important;
+    will-change: auto;
+  }
+  .reveal.revealed,
+  .reveal-scale.revealed,
+  .reveal-fade.revealed,
+  .hero-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
