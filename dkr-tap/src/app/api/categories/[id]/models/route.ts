@@ -21,7 +21,7 @@ export async function POST(
   if (guard) return guard
   const { id } = await params
   const body = await request.json()
-  const { name, description, price, imagePath, stockStatus, stockQuantity } = body
+  const { name, description, price, imagePath, stockStatus, stockQuantity, popularity } = body
   if (!name?.trim()) {
     return NextResponse.json({ error: 'Nom requis' }, { status: 400 })
   }
@@ -38,6 +38,9 @@ export async function POST(
   } else if (typeof stockQuantity === 'number' && stockQuantity >= 0) {
     finalStockQuantity = Math.floor(stockQuantity)
   }
+  // Valider popularity : number >= 0 (0 par défaut)
+  const finalPopularity =
+    typeof popularity === 'number' && popularity >= 0 ? Math.floor(popularity) : 0
   const model = await db.createModel(id, {
     name: name.trim(),
     description: description?.trim() || null,
@@ -45,6 +48,7 @@ export async function POST(
     imagePath: typeof imagePath === 'string' ? imagePath : null,
     stockStatus: finalStockStatus,
     stockQuantity: finalStockQuantity,
+    popularity: finalPopularity,
   })
   return NextResponse.json(model, { status: 201 })
 }

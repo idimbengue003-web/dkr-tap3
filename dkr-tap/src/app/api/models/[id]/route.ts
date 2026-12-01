@@ -28,6 +28,12 @@ export async function PUT(
   } else if (body.stockQuantity === null) {
     updates.stockQuantity = null
   }
+  // Popularité : number >= 0 (score de mise en avant, 0 par défaut)
+  if (typeof body.popularity === 'number' && body.popularity >= 0) {
+    updates.popularity = Math.floor(body.popularity)
+  } else if (body.popularity === 0) {
+    updates.popularity = 0
+  }
   const updated = await db.updateModel(id, updates)
   if (!updated) return NextResponse.json({ error: 'Modèle introuvable' }, { status: 404 })
   return NextResponse.json(updated)

@@ -60,6 +60,20 @@ function getUnitPrice(basePrice: number, qty: number): number {
   return basePrice
 }
 
+// Seuil d'affichage du badge "Populaire" (modifiable côté admin via le
+// score de popularité de chaque modèle). >= POPULAR_THRESHOLD = badge feu.
+const POPULAR_THRESHOLD = 50
+
+// Badge "🔥 Populaire" affiché sur les modèles à forte popularité
+function PopularBadge({ popularity }: { popularity: number }) {
+  if (popularity < POPULAR_THRESHOLD) return null
+  return (
+    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-orange-500/15 text-orange-400 border border-orange-500/30 text-[10px] font-bold">
+      🔥 Populaire
+    </span>
+  )
+}
+
 type Props = {
   category: Category
   models: StickerModel[]
@@ -122,7 +136,10 @@ export function CategoryModels({ category, models }: Props) {
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <h4 className="font-semibold text-sm truncate text-white">{m.name}</h4>
-                    <StockBadge model={m} />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <PopularBadge popularity={m.popularity ?? 0} />
+                      <StockBadge model={m} />
+                    </div>
                   </div>
                   {m.description && (
                     <p className="text-xs text-zinc-400 mb-3 line-clamp-2 leading-relaxed">{m.description}</p>

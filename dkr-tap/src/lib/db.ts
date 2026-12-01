@@ -766,7 +766,14 @@ export const db = {
     const ids = (await store.get<string[]>(`categoryModels:${categoryId}`)) || []
     if (!ids.length) return []
     const models = await store.mget<StickerModel>(...ids.map((id) => `model:${id}`))
-    return models.filter(Boolean) as StickerModel[]
+    // Tri par popularité décroissante (les plus populaires en premier),
+    // puis par date de création pour départager les ex aequo.
+    return (models.filter(Boolean) as StickerModel[]).sort((a, b) => {
+      const pa = a.popularity ?? 0
+      const pb = b.popularity ?? 0
+      if (pb !== pa) return pb - pa
+      return (a.createdAt < b.createdAt ? 1 : -1)
+    })
   },
 
   async createModel(categoryId: string, input: {
@@ -776,6 +783,7 @@ export const db = {
     imagePath?: string | null
     stockStatus?: 'in_stock' | 'on_order' | null
     stockQuantity?: number | null
+    popularity?: number
   }): Promise<StickerModel> {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
     const now = new Date().toISOString()
@@ -786,6 +794,7 @@ export const db = {
       imagePath: input.imagePath ?? null,
       stockStatus: input.stockStatus ?? 'in_stock',
       stockQuantity: input.stockQuantity ?? null,
+      popularity: Math.max(0, Math.floor(input.popularity ?? 0)),
       createdAt: now, updatedAt: now,
     }
     await store.set(`model:${id}`, model)
@@ -1376,6 +1385,10 @@ export type StickerModel = {
   /** Quantité en stock (uniquement si stockStatus = 'in_stock').
    *  null = illimité (par défaut). Si 0 = rupture de stock. */
   stockQuantity?: number | null
+  /** Score de popularité (0 par défaut). Plus le chiffre est élevé, plus
+   *  le modèle apparaît en haut de la liste sur la page catégorie.
+   *  Modifiable depuis l'admin (boutons ± ou champ dans le formulaire). */
+  popularity?: number
   createdAt: string
   updatedAt: string
 }

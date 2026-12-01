@@ -35,6 +35,7 @@ import { Toaster } from '@/components/ui/toaster'
 import { useToast } from '@/hooks/use-toast'
 import {
   Plus,
+  Minus,
   Search,
   Pencil,
   Trash2,
@@ -2599,7 +2600,7 @@ function CategoriesSection() {
   const [modelLoading, setModelLoading] = useState(false)
   const [showModelForm, setShowModelForm] = useState(false)
   const [editingModelId, setEditingModelId] = useState<string | null>(null)
-  const [modelForm, setModelForm] = useState({ name: '', description: '', price: '3000', imagePath: '' })
+  const [modelForm, setModelForm] = useState({ name: '', description: '', price: '3000', imagePath: '', popularity: '0' })
 
   type StickerModel = {
     id: string
@@ -2608,6 +2609,9 @@ function CategoriesSection() {
     description: string | null
     price: number
     imagePath: string | null
+    stockStatus?: 'in_stock' | 'on_order' | null
+    stockQuantity?: number | null
+    popularity?: number
     createdAt: string
     updatedAt: string
   }
@@ -2717,6 +2721,7 @@ function CategoriesSection() {
         description: modelForm.description.trim() || null,
         price: parseInt(modelForm.price) || undefined,
         imagePath: modelForm.imagePath.trim() || null,
+        popularity: parseInt(modelForm.popularity) || 0,
       }
       if (editingModelId) {
         await fetch(`/api/models/${editingModelId}`, {
@@ -2733,7 +2738,7 @@ function CategoriesSection() {
       }
       setShowModelForm(false)
       setEditingModelId(null)
-      setModelForm({ name: '', description: '', price: '3000', imagePath: '' })
+      setModelForm({ name: '', description: '', price: '3000', imagePath: '', popularity: '0' })
       await fetchModels(selectedCategoryId)
     } catch {
       toast({ variant: 'destructive', title: 'Erreur' })
@@ -2742,8 +2747,31 @@ function CategoriesSection() {
 
   const handleEditModel = (m: StickerModel) => {
     setEditingModelId(m.id)
-    setModelForm({ name: m.name, description: m.description ?? '', price: String(m.price), imagePath: m.imagePath ?? '' })
+    setModelForm({ name: m.name, description: m.description ?? '', price: String(m.price), imagePath: m.imagePath ?? '', popularity: String(m.popularity ?? 0) })
     setShowModelForm(true)
+  }
+
+  // Ajustement rapide de la popularité (boutons ± dans la liste des modèles)
+  const adjustPopularity = async (m: StickerModel, delta: number) => {
+    const newPop = Math.max(0, (m.popularity ?? 0) + delta)
+    try {
+      await fetch(`/api/models/${m.id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ popularity: newPop }),
+      })
+      // Mise à jour optimiste du cache local
+      if (selectedCategoryId && catModels[selectedCategoryId]) {
+        setCatModels((prev) => ({
+          ...prev,
+          [selectedCategoryId]: prev[selectedCategoryId]
+            .map((mm) => (mm.id === m.id ? { ...mm, popularity: newPop } : mm))
+            .sort((a, b) => (b.popularity ?? 0) - (a.popularity ?? 0)),
+        }))
+      }
+      toast({ title: `Popularité: ${newPop}` })
+    } catch {
+      toast({ variant: 'destructive', title: 'Erreur' })
+    }
   }
 
   const handleDeleteModel = async (modelId: string, catId: string) => {
@@ -2873,7 +2901,7 @@ function CategoriesSection() {
                         variant="outline"
                         className="h-7 text-xs"
                         onClick={() => {
-                          setModelForm({ name: '', description: '', price: String(cat.price), imagePath: '' })
+                          setModelForm({ name: '', description: '', price: String(cat.price), imagePath: '', popularity: '0' })
                           setShowModelForm(true)
                           setEditingModelId(null)
                         }}
@@ -2893,6 +2921,13 @@ function CategoriesSection() {
                           <Input placeholder="/chemin-image.png" value={modelForm.imagePath}
                             onChange={(e) => setModelForm({ ...modelForm, imagePath: e.target.value })} className="flex-1" />
                         </div>
+                        <div className="flex items-center gap-2">
+                          <Input type="number" min="0" placeholder="Popularité" value={modelForm.popularity}
+                            onChange={(e) => setModelForm({ ...modelForm, popularity: e.target.value })} className="w-32" />
+                          <span className="text-[10px] text-zinc-400 leading-tight">
+                            Score de popularité (0-100+). Plus élevé = en haut de la liste sur le site. ≥ 50 affiche le badge 🔥 Populaire.
+                          </span>
+                        </div>
                         <div className="flex gap-2">
                           <Button type="submit" size="sm">{editingModelId ? 'Enregistrer' : 'Créer'}</Button>
                           <Button type="button" size="sm" variant="outline" onClick={() => setShowModelForm(false)}>Annuler</Button>
@@ -2905,12 +2940,29 @@ function CategoriesSection() {
                       <p className="text-xs text-zinc-400">Aucun modèle. Clique sur "Ajouter un modèle".</p>
                     ) : (
                       <div className="space-y-1">
-                        {(catModels[cat.id] || []).map((m) => (
+                        {(catModels[cat.id] || []).map((m, idx) => (
                           <div key={m.id} className="flex items-center justify-between gap-2 p-1.5 rounded bg-white border border-zinc-100">
                             <div className="flex-1 min-w-0">
-                              <span className="text-xs font-medium">{m.name}</span>
-                              {m.price !== cat.price && <span className="text-xs text-emerald-600 ml-2">{m.price.toLocaleString('fr-FR')} FCFA</span>}
+                              <div className="flex items-center gap-1.5">
+                                {idx === 0 && (m.popularity ?? 0) > 0 && (
+                                  <span className="text-[9px] px-1 py-px rounded bg-orange-100 text-orange-600 font-bold">🔥 TOP</span>
+                                )}
+                                <span className="text-xs font-medium">{m.name}</span>
+                                {m.price !== cat.price && <span className="text-xs text-emerald-600 ml-1">{m.price.toLocaleString('fr-FR')} FCFA</span>}
+                              </div>
                               {m.description && <p className="text-[10px] text-zinc-400 truncate">{m.description}</p>}
+                            </div>
+                            {/* Contrôle popularité rapide (±10) */}
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <span className="text-[10px] text-zinc-400 mr-1 tabular-nums" title="Score de popularité">
+                                {(m.popularity ?? 0) >= 50 ? '🔥' : '★'} {m.popularity ?? 0}
+                              </span>
+                              <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => adjustPopularity(m, -10)} title="-10 popularité">
+                                <Minus size={10} />
+                              </Button>
+                              <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => adjustPopularity(m, 10)} title="+10 popularité">
+                                <Plus size={10} />
+                              </Button>
                             </div>
                             <div className="flex gap-0.5">
                               <Button size="sm" variant="ghost" className="h-6 w-6 p-0" onClick={() => handleEditModel(m)}>
