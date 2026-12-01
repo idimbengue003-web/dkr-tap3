@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Minus, Plus, ShoppingBag, ShoppingCart, Check, ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
 import { addToCart } from '@/components/cart-drawer'
 import { ScrollReveal } from '@/components/scroll-reveal'
 import type { Category, StickerModel } from '@/lib/db'
@@ -66,6 +66,7 @@ type Props = {
 }
 
 export function CategoryModels({ category, models }: Props) {
+  const router = useRouter()
   const [orderModal, setOrderModal] = useState<{ name: string; price: number; image: string | null } | null>(null)
   const [qty, setQty] = useState(1)
   const [addedModelId, setAddedModelId] = useState<string | null>(null)
@@ -168,15 +169,21 @@ export function CategoryModels({ category, models }: Props) {
         </div>
       )}
 
-      {/* Lien retour vers toutes les catégories */}
+      {/* Bouton retour simple (history back → restaure la position de scroll) */}
       <ScrollReveal variant="fade" className="mt-12 text-center">
-        <Link
-          href="/#modeles"
-          className="inline-flex items-center gap-2 text-zinc-400 hover:text-emerald-400 transition-colors text-sm"
+        <button
+          onClick={() => {
+            if (typeof window !== 'undefined' && window.history.length > 1) {
+              router.back()
+            } else {
+              router.push('/#modeles')
+            }
+          }}
+          className="inline-flex items-center gap-2 text-zinc-400 hover:text-emerald-400 transition-colors text-sm font-medium"
         >
           <ArrowLeft size={16} />
           Retour aux catégories
-        </Link>
+        </button>
       </ScrollReveal>
 
       {/* Modal commande → quantité + prix dégressif + Wave */}

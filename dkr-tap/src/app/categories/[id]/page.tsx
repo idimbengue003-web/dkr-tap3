@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import { db, type Category } from '@/lib/db'
 import { Navbar } from '@/components/navbar'
 import { CategoryModels } from '@/components/category-models'
+import { BackButton } from '@/components/back-button'
 import { ScrollReveal } from '@/components/scroll-reveal'
 
 const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || 'DKR TAP'
@@ -66,15 +66,11 @@ export default async function CategoryPage({ params }: Props) {
         />
 
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-          {/* Fil d'ariane */}
+          {/* Bouton retour simple (history back → restaure la position de scroll) */}
           <ScrollReveal variant="fade">
-            <nav className="flex items-center gap-2 text-sm text-zinc-500 mb-8">
-              <Link href="/" className="hover:text-emerald-400 transition-colors">Accueil</Link>
-              <span>/</span>
-              <Link href="/#modeles" className="hover:text-emerald-400 transition-colors">Modèles</Link>
-              <span>/</span>
-              <span className="text-zinc-300">{category.name}</span>
-            </nav>
+            <div className="mb-8">
+              <BackButton label="Retour aux catégories" />
+            </div>
           </ScrollReveal>
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8">
