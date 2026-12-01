@@ -4,6 +4,8 @@ import { ImageWithFallback } from '@/components/image-with-fallback'
 import { CategoryShop } from '@/components/category-shop'
 import { Navbar } from '@/components/navbar'
 import { ScrollReveal } from '@/components/scroll-reveal'
+import { TopScannedStickers, type TopSticker } from '@/components/top-scanned'
+import { getEffectiveNetwork } from '@/lib/sticker-template'
 import { db, type Category } from '@/lib/db'
 
 const BRAND_NAME = process.env.NEXT_PUBLIC_BRAND_NAME || 'DKR TAP'
@@ -96,14 +98,24 @@ async function getCategories(): Promise<Category[]> {
 export default async function LandingPage() {
   const categories = await getCategories()
   // Réglages de visibilité des photos (depuis l'admin) + photos vitrine (slots 1-4)
-  const [siteSettings, modelPhotos] = await Promise.all([
+  // + Top 3 des cartes les plus scannées (stats réelles de scan QR)
+  const [siteSettings, modelPhotos, topStickersRaw] = await Promise.all([
     db.getSiteSettings().catch(() => ({ photoVisible: { 1: true, 2: true, 3: true, 4: true }, heroImageVisible: true })),
     db.getAllModelPhotos().catch(() => [null, null, null, null] as (string | null)[]),
+    db.getTopScannedStickers(3).catch(() => []),
   ])
   // Photos visibles = uploadées ET non masquées par l'admin
   const visiblePhotos = modelPhotos
     .map((photo, i) => (photo && siteSettings.photoVisible[i + 1] ? i + 1 : null))
     .filter((n): n is number => n !== null)
+  // Top 3 → on ne garde que les infos publiques (label, scanCount, réseau)
+  // Jamais de targetUrl côté client (confidentialité des clients)
+  const topStickers: TopSticker[] = topStickersRaw.map((s) => ({
+    slug: s.slug,
+    label: s.label,
+    scanCount: s.scanCount,
+    network: getEffectiveNetwork(s.targetUrl, s.customNetwork ?? null),
+  }))
   return (
     <div className="min-h-screen flex flex-col bg-zinc-950 text-white">
       {/* ===== NAVBAR (avec menu hamburger + panier revendeur) ===== */}
@@ -289,6 +301,9 @@ export default async function LandingPage() {
 
       {/* ===== SCROLL VIDÉO — 3 frames en séquence ===== */}
       <ScrollSequence />
+
+      {/* ===== TOP 3 CARTES LES PLUS SCANNÉES (preuve sociale) ===== */}
+      <TopScannedStickers stickers={topStickers} />
 
       {/* ===== MODÈLES ===== */}
       <section id="modeles" className="py-12 px-4 sm:py-20 sm:px-6 bg-zinc-900/50">

@@ -233,6 +233,20 @@ export const db = {
   },
 
   /**
+   * Retourne les `limit` stickers les plus scannés (Top N).
+   * Filtre : uniquement les stickers actifs ET configurés (targetUrl non null),
+   * avec scanCount > 0 — pour ne montrer que de vraies cartes en circulation.
+   * Tri par scanCount décroissant.
+   */
+  async getTopScannedStickers(limit = 3): Promise<Sticker[]> {
+    const all = await this.listStickers()
+    return all
+      .filter((s) => s.active && s.targetUrl && s.scanCount > 0)
+      .sort((a, b) => b.scanCount - a.scanCount)
+      .slice(0, limit)
+  },
+
+  /**
    * Met à jour un sticker par son id. Retourne le sticker mis à jour ou null.
    * Le slug n'est pas modifiable (déjà imprimé sur les QR codes physiques).
    */
